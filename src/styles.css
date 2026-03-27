@@ -1,0 +1,702 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #08111d;
+  color: #f8f4e8;
+}
+
+button {
+  font: inherit;
+}
+
+.vip-page-shell {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #08111d;
+}
+
+.full-map-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #0f1d2d;
+}
+
+.full-map-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.map-overlay {
+  position: absolute;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.map-banner {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.map-banner-inner {
+  min-width: 460px;
+  padding: 10px 24px 9px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #efd6a5, #d6b075);
+  border: 2px solid rgba(117, 73, 20, 0.25);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-align: center;
+  color: #4c2608;
+}
+
+.map-banner-inner h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.map-banner-inner p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #4b2a09;
+}
+
+.map-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.map-path path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.path-underlay {
+  stroke: rgba(255, 199, 0, 1);
+  stroke-width: 4.8;
+  filter: blur(1.4px);
+  opacity: 0.8;
+}
+
+.path-glow {
+  stroke: rgba(255, 223, 110, 1);
+  stroke-width: 4.2;
+  filter: blur(6px);
+  opacity: 0.7;
+  animation: pathPulse 2.5s ease-in-out infinite;
+}
+
+.path-main {
+  stroke: #f6f200;
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+
+.path-core {
+  stroke: rgba(255, 247, 196, 1);
+  stroke-width: 0.95;
+  opacity: 0.8;
+}
+
+.path-locked-underlay {
+  fill: none;
+  stroke: rgba(53, 39, 8, 0.9);
+  stroke-width: 5.2;
+  filter: blur(1.2px);
+  opacity: 0.75;
+}
+
+.path-locked-main {
+  fill: none;
+  stroke: rgba(122, 101, 35, 0.45);
+  stroke-width: 2.2;
+  opacity: 0.9;
+}
+
+.path-travel-base {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 0;
+  filter: none;
+  opacity: 0;
+}
+
+.path-travel-sweep {
+  fill: none;
+  stroke: #f6f200;
+  stroke-width: 1.2;
+  filter: none;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: pathSweepReveal 900ms ease-out forwards;
+}
+
+.path-travel-core {
+  fill: none;
+  stroke: rgba(255, 248, 205, 1);
+  stroke-width: 0.95;
+  filter: none;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: pathSweepReveal 900ms ease-out forwards;
+}
+
+@keyframes pathSweepReveal {
+  from {
+    stroke-dashoffset: 1000;
+    opacity: 0.4;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes pathPulse {
+  0% {
+    opacity: 0.72;
+    filter: blur(4px);
+  }
+
+  50% {
+    opacity: 1;
+    filter: blur(7px);
+  }
+
+  100% {
+    opacity: 0.78;
+    filter: blur(5px);
+  }
+}
+
+.checkpoint-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 74px;
+  height: 74px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.checkpoint-node:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.checkpoint-node-image {
+  width: 145%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.checkpoint-node-label {
+  position: absolute;
+  inset: -10px -35px 0 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.18),
+    0 2px 5px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.checkpoint-node.claimed .checkpoint-node-image {
+  filter:
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22))
+    drop-shadow(0 0 8px rgba(255, 214, 90, 0.18));
+}
+
+.checkpoint-node.active {
+  width: 82px;
+  height: 82px;
+}
+
+.checkpoint-node.active .checkpoint-node-image {
+  animation: activeCheckpointPulse 2s ease-in-out infinite;
+  filter:
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.24))
+    drop-shadow(0 0 12px rgba(255, 223, 104, 0.65));
+}
+
+@keyframes activeCheckpointPulse {
+  0%,
+  100% {
+    filter:
+      drop-shadow(0 10px 14px rgba(0, 0, 0, 0.24))
+      drop-shadow(0 0 10px rgba(255, 223, 104, 0.45));
+  }
+
+  50% {
+    filter:
+      drop-shadow(0 10px 14px rgba(0, 0, 0, 0.24))
+      drop-shadow(0 0 16px rgba(255, 223, 104, 0.78));
+  }
+}
+
+.checkpoint-node.locked .checkpoint-node-image {
+  filter:
+    grayscale(0.22)
+    brightness(0.82)
+    saturate(0.8)
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
+  opacity: 0.92;
+}
+
+.checkpoint-node.locked .checkpoint-node-label {
+  color: #d8dde6;
+  opacity: 0.88;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 8, 16, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.reward-modal {
+  width: min(520px, 100%);
+  padding: 24px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #18273a, #101b29);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45);
+}
+
+.reward-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 233, 177, 0.14);
+  border: 1px solid rgba(255, 222, 138, 0.28);
+  color: #ffe7a3;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reward-modal h3 {
+  margin: 14px 0 10px;
+  font-size: 32px;
+}
+
+.reward-modal p {
+  margin: 0 0 16px;
+  color: #d8cfb8;
+  line-height: 1.6;
+}
+
+.modal-status {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.modal-status span {
+  display: block;
+  margin-bottom: 6px;
+  color: #bfb59a;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.primary-btn,
+.secondary-btn {
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.primary-btn:hover,
+.secondary-btn:hover {
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  color: #2f1d04;
+  background: linear-gradient(180deg, #ffe28b, #dfaf3c);
+}
+
+.primary-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.secondary-btn {
+  color: #f5f0df;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.status-text.active,
+.status-text.claimable,
+.claimable {
+  color: #ffe38e;
+}
+
+.status-text.claimed,
+.claimed {
+  color: #d9c07a;
+}
+
+.status-text.locked,
+.locked {
+  color: #d7e1ec;
+}
+
+.map-character {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.map-character-image {
+  width: 100px;
+  height: auto;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+}
+
+@keyframes scroogeBob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.map-prop-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.map-prop {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dev-controls {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+}
+
+.dev-controls button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(18, 28, 42, 0.9);
+  color: #fff;
+  cursor: pointer;
+}
+
+.dev-controls button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ambient-birds {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bird-flock {
+  position: absolute;
+  left: -24%;
+  width: 24%;
+  height: 14%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.bird-flock-1 {
+  top: 8%;
+  animation: birdFlockFlyA 18s linear infinite;
+}
+
+.bird-flock-2 {
+  top: 14%;
+  animation: birdFlockFlyB 22s linear infinite;
+  animation-delay: 4s;
+}
+
+.bird-flock-3 {
+  top: 18%;
+  animation: birdFlockFlyC 20s linear infinite;
+  animation-delay: 9s;
+}
+
+.bird-sprite {
+  position: absolute;
+  display: block;
+  width: 60px;
+  height: 36px;
+  transform-origin: center;
+  animation: birdSpriteFloat 1.4s ease-in-out infinite;
+}
+
+.bird-sprite-1 {
+  left: 0%;
+  top: 34%;
+}
+
+.bird-sprite-2 {
+  left: 24%;
+  top: 12%;
+  transform: scale(0.88);
+}
+
+.bird-sprite-3 {
+  left: 8%;
+  top: 48%;
+  transform: scale(0.82);
+}
+
+.bird-sprite-4 {
+  left: 33%;
+  top: 22%;
+  transform: scale(0.96);
+}
+
+.bird-sprite-5 {
+  left: 54%;
+  top: 42%;
+  transform: scale(0.74);
+}
+
+.bird-sprite-6 {
+  left: 12%;
+  top: 30%;
+  transform: scale(0.92);
+}
+
+.bird-sprite-7 {
+  left: 38%;
+  top: 8%;
+  transform: scale(0.78);
+}
+
+.bird-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bird-frame-1 {
+  animation: birdWingFrame1 0.38s steps(1) infinite;
+}
+
+.bird-frame-2 {
+  animation: birdWingFrame2 0.38s steps(1) infinite;
+}
+
+@keyframes birdWingFrame1 {
+  0%,
+  49.999% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes birdWingFrame2 {
+  0%,
+  49.999% {
+    opacity: 0;
+  }
+
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes birdSpriteFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+@keyframes birdFlockFlyA {
+  0% {
+    transform: translateX(0) translateY(0) scale(0.82);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.9;
+  }
+
+  70% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateX(560%) translateY(-12px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes birdFlockFlyB {
+  0% {
+    transform: translateX(0) translateY(0) scale(0.68);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.82;
+  }
+
+  72% {
+    opacity: 0.82;
+  }
+
+  100% {
+    transform: translateX(585%) translateY(10px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes birdFlockFlyC {
+  0% {
+    transform: translateX(0) translateY(0) scale(0.74);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.86;
+  }
+
+  72% {
+    opacity: 0.86;
+  }
+
+  100% {
+    transform: translateX(600%) translateY(-8px) scale(0.84);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .map-banner-inner {
+    min-width: 420px;
+    width: calc(100vw - 40px);
+    padding: 10px 16px 9px;
+  }
+
+  .map-banner-inner h1 {
+    font-size: 18px;
+  }
+
+  .map-banner-inner p {
+    font-size: 12px;
+  }
+
+  .checkpoint-node {
+    width: 54px;
+    height: 54px;
+  }
+
+  .checkpoint-node.active {
+    width: 60px;
+    height: 60px;
+  }
+
+  .checkpoint-node-label {
+    font-size: 18px;
+  }
+
+  .modal-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .map-character-image {
+    width: 52px;
+  }
+}
