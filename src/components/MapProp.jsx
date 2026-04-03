@@ -1,3 +1,5 @@
+const MAP_BASE_WIDTH = 1600;
+
 export default function MapProp({ prop }) {
   if (!prop?.image) return null;
 
@@ -20,7 +22,7 @@ export default function MapProp({ prop }) {
       style={{
         left: `${x}%`,
         top: `${y}%`,
-        width: `${width}px`,
+        width: `${(width / MAP_BASE_WIDTH) * 100}%`,
         zIndex: z || 3,
         opacity,
         transition,

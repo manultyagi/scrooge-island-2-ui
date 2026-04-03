@@ -8,6 +8,7 @@ import birdFlapFrame1 from "../assets/ambient/birds-flapping-1.png";
 import birdFlapFrame2 from "../assets/ambient/birds-flapping-2.png";
 import MapProp from "./MapProp";
 import MapCharacter from "./MapCharacter";
+import island2Label from "../assets/map-props/island-2-label.png";
 
 const MAX_NODE_ID = 10;
 const TRAVEL_DURATION = 900;
@@ -346,6 +347,10 @@ export default function VipMapPage() {
             height: `${overlayRect.height}px`,
           }}
         >
+          <div className="custom-island-label">
+            <img src={island2Label} alt="" aria-hidden="true" />
+          </div>
+
           <div className="ambient-birds">
             {BIRD_FLOCKS.map((flock) => (
               <div key={flock.id} className={flock.className}>

@@ -50,6 +50,25 @@ button {
   z-index: 1;
 }
 
+.custom-island-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 53%;
+  transform: translateX(-50%);
+  z-index: 9;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.custom-island-label img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: translateY(-34.5%);
+}
+
 .map-banner {
   position: absolute;
   top: 18px;
@@ -206,8 +225,8 @@ button {
 .checkpoint-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 74px;
-  height: 74px;
+  width: 4.625%;
+  aspect-ratio: 1 / 1;
   border: none;
   background: transparent;
   padding: 0;
@@ -234,7 +253,7 @@ button {
   inset: -10px -35px 0 0;
   display: grid;
   place-items: center;
-  font-size: 24px;
+  font-size: clamp(14px, 1.5vw, 24px);
   font-weight: 900;
   color: #ffffff;
   text-shadow:
@@ -250,8 +269,8 @@ button {
 }
 
 .checkpoint-node.active {
-  width: 82px;
-  height: 82px;
+  width: 5.125%;
+  aspect-ratio: 1 / 1;
 }
 
 .checkpoint-node.active .checkpoint-node-image {
@@ -406,11 +425,13 @@ button {
 .map-character {
   position: absolute;
   z-index: 8;
+  width: 6.25%;
+  min-width: 24px;
   pointer-events: none;
 }
 
 .map-character-image {
-  width: 100px;
+  width: 100%;
   height: auto;
   display: block;
   user-select: none;
@@ -664,39 +685,30 @@ button {
 }
 
 @media (max-width: 900px) {
-  .map-banner-inner {
-    min-width: 420px;
-    width: calc(100vw - 40px);
-    padding: 10px 16px 9px;
+  .custom-island-label {
+    top: 0;
+    width: 72%;
   }
 
-  .map-banner-inner h1 {
-    font-size: 18px;
-  }
-
-  .map-banner-inner p {
-    font-size: 12px;
-  }
-
-  .checkpoint-node {
-    width: 54px;
-    height: 54px;
-  }
-
-  .checkpoint-node.active {
-    width: 60px;
-    height: 60px;
+  .custom-island-label img {
+    transform: translateY(-34.5%);
   }
 
   .checkpoint-node-label {
-    font-size: 18px;
+    font-size: clamp(8px, 1.3vw, 11px);
+  }
+
+  .bird-flock {
+    width: 18%;
+    height: 11%;
+  }
+
+  .bird-sprite {
+    width: 42px;
+    height: 24px;
   }
 
   .modal-actions {
     grid-template-columns: 1fr;
-  }
-
-  .map-character-image {
-    width: 52px;
   }
 }
